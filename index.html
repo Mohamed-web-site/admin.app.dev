@@ -130,20 +130,20 @@ code{display:block;background:var(--bg);border:1px solid var(--line);border-radi
   <div class="sec"><h2>توزيع الأجهزة</h2><p class="hint">كل تطبيق وشحال عندو من جهاز</p><div id="donut"></div></div>
  </div>
 
- </div><div class="sec" id="appsSec" data-pg="apps" style="margin-bottom:13px"><h2>تطبيقاتي</h2><p class="hint">اضغط على تطبيق باش تشوف غير الأرقام ديالو</p><div class="appcards" id="appCards"></div></div>
+ </div><div class="sec" id="appsSec" data-pg="apps" style="display:none;margin-bottom:13px"><h2>تطبيقاتي</h2><p class="hint">اضغط على تطبيق باش تشوف غير الأرقام ديالو</p><div class="appcards" id="appCards"></div></div>
 
  <div class="cols2">
-  <div class="sec" id="topSec" data-pg="top"><h2>🏆 الأكثر مشاهدة</h2><p class="hint">القنوات والحلقات والسور اللي كيتشافو بزاف</p><input class="search" id="topSearch" placeholder="🔍 قلب على قناة ولا حلقة…"><div id="top"></div></div>
-  <div class="sec" id="devSec" data-pg="devices"><h2>آخر الأجهزة</h2><p class="hint">آخر من دخل، وشنو النسخة عندو</p><input class="search" id="devSearch" placeholder="🔍 قلب على جهاز ولا تطبيق…"><div id="devices"></div></div>
+  <div class="sec" id="topSec" data-pg="top" style="display:none"><h2>🏆 الأكثر مشاهدة</h2><p class="hint">القنوات والحلقات والسور اللي كيتشافو بزاف</p><input class="search" id="topSearch" placeholder="🔍 قلب على قناة ولا حلقة…"><div id="top"></div></div>
+  <div class="sec" id="devSec" data-pg="devices" style="display:none"><h2>آخر الأجهزة</h2><p class="hint">آخر من دخل، وشنو النسخة عندو</p><input class="search" id="devSearch" placeholder="🔍 قلب على جهاز ولا تطبيق…"><div id="devices"></div></div>
  </div>
 
- <div data-pg="stats">
+ <div data-pg="stats" style="display:none">
  <div class="grid" id="extraStats"></div>
  <div class="cols2">
   <div class="sec"><h2>النسخ عند المستخدمين</h2><p class="hint">شكون مازال في نسخة قديمة</p><div id="versions"></div></div>
   <div class="sec"><h2>الأجهزة حسب التطبيق والنشاط</h2><p class="hint">نشط = دخل في آخر 7 أيام</p><div id="activity"></div></div>
  </div></div>
- <div class="sec" id="addSec" data-pg="add"><h2>➕ زيد تطبيق جديد</h2><p class="hint">غادي يتزاد في القائمة ويبدا يبانو الأرقام ديالو</p>
+ <div class="sec" id="addSec" data-pg="add" style="display:none"><h2>➕ زيد تطبيق جديد</h2><p class="hint">غادي يتزاد في القائمة ويبدا يبانو الأرقام ديالو</p>
  <input id="newName" placeholder="سمية التطبيق، مثلا: تطبيق المباريات">
  <input id="newId" placeholder="الرمز بالإنجليزية، مثلا: matches" dir="ltr">
  <input id="newIcon" placeholder="أيقونة، مثلا: ⚽" maxlength="4">
@@ -181,7 +181,7 @@ if(sessionStorage.getItem('adm'))$('#lock').style.display='none';
 
 function showPage(pg){
  document.querySelectorAll('[data-go]').forEach(x=>x.classList.toggle('on',x.dataset.go===pg));
- document.querySelectorAll('[data-pg]').forEach(el=>el.classList.toggle('show',el.dataset.pg===pg));
+ document.querySelectorAll('[data-pg]').forEach(el=>{const on=el.dataset.pg===pg;el.classList.toggle('show',on);el.style.display=on?'block':'none'});
  window.scrollTo(0,0);}
 document.querySelectorAll('[data-go]').forEach(a=>a.onclick=()=>showPage(a.dataset.go));
 showPage('home');
@@ -193,7 +193,7 @@ async function load(){
   [get('apps'),get('devices'),get('sessions'),get('channel_views')]);
  if(!Array.isArray(apps))apps=[];
  render();
- $('#updated').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-MA')+' · كيتجدد بوحدو كل دقيقة';
+ $('#updated').textContent='نسخة 3 · آخر تحديث: '+new Date().toLocaleTimeString('ar-MA')+' · كيتجدد بوحدو كل دقيقة';
 }
 $('#refresh').onclick=load;
 setInterval(()=>{if(sessionStorage.getItem('adm'))load()},60000);
