@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة الأدمن</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050912;--card:#0c1730;--line:#1a2b52;--blue:#2f7bff;--cyan:#38d5ff;--text:#eaf1ff;--mute:#8397bf;--red:#ff4d6d;--green:#2ee6a8}
+*{box-sizing:border-box;margin:0;font-family:'Cairo',system-ui,sans-serif}
+body{background:var(--bg);color:var(--text);padding:18px 14px 40px;max-width:900px;margin:auto}
+h1{font-size:24px;margin-bottom:4px}h1 span{background:linear-gradient(90deg,var(--blue),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mute);font-size:13px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{padding:9px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-weight:700;cursor:pointer;font-size:14px}
+.chip.on{background:linear-gradient(160deg,var(--blue),var(--cyan));color:#fff;border-color:transparent}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.stat b{font-size:32px;display:block;line-height:1.1}
+.stat span{color:var(--mute);font-size:13px}
+.stat .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);margin-inline-end:6px;animation:p 1.6s infinite}
+@keyframes p{50%{opacity:.3}}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+.sec h2{font-size:17px;margin-bottom:14px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.row:last-child{border:0}.row small{color:var(--mute)}
+.bar{height:8px;border-radius:99px;background:var(--line);margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:99px}
+.days{display:flex;align-items:flex-end;gap:8px;height:120px;padding-top:10px}
+.day{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.day i{width:100%;max-width:44px;background:linear-gradient(180deg,var(--cyan),var(--blue));border-radius:8px 8px 4px 4px;min-height:4px}
+.day span{font-size:11px;color:var(--mute)}.day b{font-size:12px}
+input,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);margin-bottom:10px;font-size:15px}
+.btn{width:100%;padding:13px;border:0;border-radius:13px;background:linear-gradient(160deg,var(--blue),var(--cyan));color:#fff;font-weight:800;font-size:15px;cursor:pointer}
+.btn:active{transform:scale(.98)}
+code{display:block;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;direction:ltr;text-align:left;font-size:13px;overflow-x:auto;margin-top:10px;white-space:pre}
+#lock{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:9;padding:20px}
+#lock .box{width:100%;max-width:340px;text-align:center}
+#lock h1{margin-bottom:16px}
+.err{color:var(--red);font-size:13px;min-height:20px}
+.refresh{background:none;border:1px solid var(--line);color:var(--cyan);border-radius:11px;padding:7px 14px;cursor:pointer;font-weight:700}
+.head{display:flex;justify-content:space-between;align-items:center}
+.empty{color:var(--mute);font-size:14px;text-align:center;padding:14px}
+</style>
+</head>
+<body>
+<div id="lock"><div class="box">
+<h1>لوحة <span>الأدمن</span> 🗿</h1>
+<input type="password" id="pw" placeholder="كلمة السر">
+<p class="err" id="pwErr"></p>
+<button class="btn" id="pwBtn">دخول</button>
+</div></div>
+
+<div class="head"><div><h1>لوحة <span>الأدمن</span></h1>
+<p class="sub" id="updated">جارٍ التحميل…</p></div>
+<button class="refresh" id="refresh">↻ تحديث</button></div>
+
+<div class="chips" id="appChips"></div>
+<div class="grid" id="stats"></div>
+
+<div class="sec"><h2>الدخول آخر 7 أيام</h2><div class="days" id="days"></div></div>
+<div class="sec"><h2 id="topTitle">الأكثر مشاهدة</h2><div id="top"></div></div>
+<div class="sec"><h2>آخر الأجهزة</h2><div id="devices"></div></div>
+
+<div class="sec"><h2>➕ زيد تطبيق جديد</h2>
+<input id="newName" placeholder="سمية التطبيق، مثلا: تطبيق القرآن">
+<input id="newId" placeholder="الرمز بالإنجليزية، مثلا: quran" dir="ltr">
+<input id="newIcon" placeholder="أيقونة، مثلا: 📖" maxlength="4">
+<button class="btn" id="addApp">زيد التطبيق</button>
+<div id="snippet"></div>
+</div>
+
+<script>
+const SB='https://bmnefpkabucxjrredoui.supabase.co';
+const KEY='sb_publishable_5nuvDgdceP0_NWVskFEMRQ_9dHItm1D';
+const PASS='admin123';
+const $=q=>document.querySelector(q);
+let apps=[],devices=[],sessions=[],views=[],filter='all';
+
+$('#pwBtn').onclick=()=>{
+ if($('#pw').value===PASS){$('#lock').style.display='none';sessionStorage.setItem('adm','1');load()}
+ else $('#pwErr').textContent='كلمة السر غلاطة'};
+$('#pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('#pwBtn').click()});
+if(sessionStorage.getItem('adm')){$('#lock').style.display='none'}
+
+const get=t=>fetch(SB+'/rest/v1/'+t+'?select=*&limit=5000',{headers:{apikey:KEY}})
+ .then(r=>r.json()).catch(()=>[]);
+async function load(){
+ [apps,devices,sessions,views]=await Promise.all(
+  [get('apps'),get('devices'),get('sessions'),get('channel_views')]);
+ if(!Array.isArray(apps))apps=[];
+ render();
+ $('#updated').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-MA');
+}
+$('#refresh').onclick=load;
+setInterval(()=>{if(sessionStorage.getItem('adm'))load()},60000);
+
+const F=a=>filter==='all'?a:a.filter(x=>x.app_id===filter);
+function render(){
+ $('#appChips').innerHTML=
+  `<button class="chip ${filter==='all'?'on':''}" data-f="all">🌐 كلشي</button>`+
+  apps.map(a=>`<button class="chip ${filter===a.id?'on':''}" data-f="${a.id}">${a.icon||'📱'} ${a.name}</button>`).join('');
+ document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;render()});
+
+ const dev=F(devices),ses=F(sessions),vw=F(views);
+ const now=Date.now(),day=864e5;
+ const online=dev.filter(d=>now-new Date(d.last_seen)<15*6e4).length;
+ const today=new Set(ses.filter(s=>now-new Date(s.started_at)<day).map(s=>s.device_id)).size;
+ const week=new Set(ses.filter(s=>now-new Date(s.started_at)<7*day).map(s=>s.device_id)).size;
+ const done=ses.filter(s=>s.seconds>10);
+ const avg=done.length?Math.round(done.reduce((a,s)=>a+s.seconds,0)/done.length):0;
+ const fmt=s=>s>=3600?Math.floor(s/3600)+' س ' +Math.floor(s%3600/60)+' د':
+   s>=60?Math.floor(s/60)+' د '+(s%60)+' ث':s+' ث';
+ $('#stats').innerHTML=`
+  <div class="stat"><b>${dev.length}</b><span>📱 مجموع الأجهزة</span></div>
+  <div class="stat"><b><i class="dot"></i>${online}</b><span>خدامين دابا</span></div>
+  <div class="stat"><b>${today}</b><span>دخلو اليوم</span></div>
+  <div class="stat"><b>${week}</b><span>دخلو هاد السيمانة</span></div>
+  <div class="stat"><b>${ses.length}</b><span>مجموع مرات الدخول</span></div>
+  <div class="stat"><b>${fmt(avg)}</b><span>متوسط مدة البقاء</span></div>`;
+
+ const days=[...Array(7)].map((_,i)=>{
+   const d=new Date();d.setDate(d.getDate()-(6-i));
+   const n=ses.filter(s=>new Date(s.started_at).toDateString()===d.toDateString()).length;
+   return{label:d.toLocaleDateString('ar-MA',{weekday:'short'}),n}});
+ const mx=Math.max(1,...days.map(d=>d.n));
+ $('#days').innerHTML=days.map(d=>
+  `<div class="day"><b>${d.n}</b><i style="height:${Math.max(4,d.n/mx*80)}px"></i><span>${d.label}</span></div>`).join('');
+
+ const cnt={};vw.forEach(v=>cnt[v.channel]=(cnt[v.channel]||0)+1);
+ const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,10);
+ $('#top').innerHTML=top.length?top.map(([n,c])=>
+  `<div class="row"><div style="flex:1">${n}<div class="bar"><i style="width:${c/top[0][1]*100}%"></i></div></div><b>${c}</b></div>`).join('')
+  :'<p class="empty">باقي ما كاينة حتى مشاهدة</p>';
+
+ const last=[...dev].sort((a,b)=>new Date(b.last_seen)-new Date(a.last_seen)).slice(0,8);
+ $('#devices').innerHTML=last.length?last.map(d=>{
+  const app=apps.find(a=>a.id===d.app_id);
+  return `<div class="row"><div>${app?app.icon+' '+app.name:d.app_id}<br><small>${d.model||''} · نسخة ${d.app_version||'-'}</small></div>
+  <small>${new Date(d.last_seen).toLocaleString('ar-MA')}</small></div>`}).join('')
+  :'<p class="empty">باقي ما بان حتى جهاز</p>';
+}
+
+$('#addApp').onclick=async()=>{
+ const name=$('#newName').value.trim(),id=$('#newId').value.trim().toLowerCase(),
+       icon=$('#newIcon').value.trim()||'📱';
+ if(!name||!/^[a-z0-9-]+$/.test(id)){alert('عمر السمية والرمز بالإنجليزية بلا فراغات');return}
+ const r=await fetch(SB+'/rest/v1/apps',{method:'POST',
+  headers:{apikey:KEY,'Content-Type':'application/json'},
+  body:JSON.stringify({id,name,icon})});
+ if(!r.ok){alert('وقع مشكل، يمكن الرمز ديجا مستعمل');return}
+ $('#snippet').innerHTML=`<p style="margin-top:12px">✅ تزاد <b>${name}</b>. في التطبيق ديالو، حط هاد جوج سطور في المتتبع:</p>
+ <code>const APP_ID='${id}';
+const SB='${SB}';
+const KEY='${KEY}';</code>`;
+ load();
+};
+if(sessionStorage.getItem('adm'))load();
+</script>
+</body>
+</html>
