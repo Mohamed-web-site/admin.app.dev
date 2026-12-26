@@ -400,7 +400,9 @@ fetch(SB+'/rest/v1/store_apps?select=*&status=eq.approved&order=created_at.desc'
 ]).then(function(res){var a=res[0],ap=res[1];
  var rn=document.getElementById('reqN');rn.textContent=Array.isArray(a)?a.length:0;rn.style.display=Array.isArray(a)&&a.length?'flex':'none';
  document.getElementById('reqList').innerHTML=!Array.isArray(a)||!a.length?'<div class="req">ما كاين حتى طلب كيتسنى</div>':
- a.map(function(x){return '<div class="req"><b>'+esc(x.name)+'</b> · '+esc(x.developer)+' · '+esc(x.category)+'<p>'+esc(x.description)+'</p><p><a href="'+esc(x.download_url)+'" target="_blank">رابط التحميل</a></p><button class="ok" data-ok="'+x.id+'">وافق وانشر</button><button class="no" data-no="'+x.id+'">رفض</button></div>'}).join('');
+ a.map(function(x){var sh=[];try{sh=JSON.parse(x.screenshots||'[]')}catch(e){}
+ return '<div class="req">'+(x.icon_url?'<img src="'+esc(x.icon_url)+'" style="width:52px;height:52px;border-radius:14px;vertical-align:middle;margin-inline-end:8px">':'')+'<b>'+esc(x.name)+'</b> · '+esc(x.developer)+' · '+esc(x.category)+'<p>'+esc(x.description)+'</p>'
+ +(sh.length?'<div style="display:flex;gap:8px;overflow-x:auto;margin:8px 0">'+sh.map(function(u){return '<img src="'+esc(u)+'" style="height:170px;border-radius:12px">'}).join('')+'</div>':'')+'<p><a href="'+esc(x.download_url)+'" target="_blank">رابط التحميل</a></p><button class="ok" data-ok="'+x.id+'">وافق وانشر</button><button class="no" data-no="'+x.id+'">رفض</button></div>'}).join('');
  document.getElementById('reqList').innerHTML+='<h3 style="color:#fff;max-width:700px;margin:22px auto 4px">التطبيقات المنشورة</h3>'+
  (!Array.isArray(ap)||!ap.length?'<div class="req">ما كاين حتى تطبيق منشور</div>':
  ap.map(function(x){return '<div class="req"><b>'+esc(x.name)+'</b> · '+esc(x.developer)+' · '+esc(x.category)+'<p><a href="'+esc(x.download_url)+'" target="_blank">رابط التحميل</a></p><button class="no" data-del="'+x.id+'">حذف من الستور</button></div>'}).join(''));
