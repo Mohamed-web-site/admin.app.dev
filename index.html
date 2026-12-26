@@ -394,10 +394,17 @@ if(sessionStorage.getItem('adm'))load();
 <script>
 (function(){var SB='https://bmnefpkabucxjrredoui.supabase.co',KEY='sb_publishable_5nuvDgdceP0_NWVskFEMRQ_9dHItm1D',H={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'};
 var box=document.getElementById('reqBox');function esc(v){return String(v||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function load(){fetch(SB+'/rest/v1/store_apps?select=*&status=eq.pending&order=created_at.desc',{headers:H}).then(r=>r.json()).then(function(a){
+function load(){Promise.all([
+fetch(SB+'/rest/v1/store_apps?select=*&status=eq.pending&order=created_at.desc',{headers:H}).then(r=>r.json()),
+fetch(SB+'/rest/v1/store_apps?select=*&status=eq.approved&order=created_at.desc',{headers:H}).then(r=>r.json())
+]).then(function(res){var a=res[0],ap=res[1];
  var rn=document.getElementById('reqN');rn.textContent=Array.isArray(a)?a.length:0;rn.style.display=Array.isArray(a)&&a.length?'flex':'none';
  document.getElementById('reqList').innerHTML=!Array.isArray(a)||!a.length?'<div class="req">ما كاين حتى طلب كيتسنى</div>':
  a.map(function(x){return '<div class="req"><b>'+esc(x.name)+'</b> · '+esc(x.developer)+' · '+esc(x.category)+'<p>'+esc(x.description)+'</p><p><a href="'+esc(x.download_url)+'" target="_blank">رابط التحميل</a></p><button class="ok" data-ok="'+x.id+'">وافق وانشر</button><button class="no" data-no="'+x.id+'">رفض</button></div>'}).join('');
+ document.getElementById('reqList').innerHTML+='<h3 style="color:#fff;max-width:700px;margin:22px auto 4px">التطبيقات المنشورة</h3>'+
+ (!Array.isArray(ap)||!ap.length?'<div class="req">ما كاين حتى تطبيق منشور</div>':
+ ap.map(function(x){return '<div class="req"><b>'+esc(x.name)+'</b> · '+esc(x.developer)+' · '+esc(x.category)+'<p><a href="'+esc(x.download_url)+'" target="_blank">رابط التحميل</a></p><button class="no" data-del="'+x.id+'">حذف من الستور</button></div>'}).join(''));
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=function(){if(confirm('واش متأكد بغيتي تحذف هاد التطبيق من الستور؟'))fetch(SB+'/rest/v1/store_apps?id=eq.'+b.dataset.del,{method:'DELETE',headers:H}).then(load)});
  document.querySelectorAll('[data-ok]').forEach(b=>b.onclick=function(){fetch(SB+'/rest/v1/store_apps?id=eq.'+b.dataset.ok,{method:'PATCH',headers:H,body:JSON.stringify({status:'approved'})}).then(load)});
  document.querySelectorAll('[data-no]').forEach(b=>b.onclick=function(){fetch(SB+'/rest/v1/store_apps?id=eq.'+b.dataset.no,{method:'PATCH',headers:H,body:JSON.stringify({status:'rejected'})}).then(load)});
 }).catch(function(){document.getElementById('reqList').innerHTML='<div class="req">خاصك تصايب جدول store_apps بالـ SQL أول مرة</div>'});}
