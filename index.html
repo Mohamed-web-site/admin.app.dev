@@ -383,25 +383,26 @@ $('#addApp').onclick=async()=>{
 if(sessionStorage.getItem('adm'))load();
 </script>
 <!--ADMINREQ--><style>
-#reqBtn{position:fixed;bottom:104px;inset-inline-start:14px;z-index:99;background:#00d9a5;color:#04241b;border:0;border-radius:999px;padding:10px 14px;font-size:13px;font-weight:900;font-family:inherit}
+#reqBtn{position:fixed;overflow:visible;bottom:104px;inset-inline-start:14px;z-index:99;background:#00d9a5;color:#04241b;border:0;border-radius:999px;padding:10px 14px;font-size:13px;font-weight:900;font-family:inherit}
 #reqBox{position:fixed;inset:0;z-index:100;background:#000c;display:none;overflow:auto;padding:18px}
 #reqBox.on{display:block} .req{background:#0b1622;color:#e8f4f1;border:1px solid #1d3448;border-radius:14px;padding:14px;margin:10px auto;max-width:700px}
 .req button{border:0;border-radius:8px;padding:9px 14px;font-weight:800;margin-inline-end:8px;font-family:inherit}
 .ok{background:#00d9a5} .no{background:#fb7185} .req a{color:#38bdf8}
+#reqN{position:absolute;top:-8px;inset-inline-end:-8px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#fb7185;color:#fff;font-size:12px;font-weight:900;display:none;align-items:center;justify-content:center;box-shadow:0 2px 8px #0008;box-sizing:border-box}
 </style><button id="reqBtn">طلبات نشر الستور <span id="reqN"></span></button>
 <div id="reqBox"><div style="max-width:700px;margin:auto;display:flex;justify-content:space-between;align-items:center;color:#fff"><h2>طلبات النشر</h2><button id="reqClose" style="padding:9px 16px;border-radius:8px;border:0;font-weight:800">سد</button></div><div id="reqList"></div></div>
 <script>
 (function(){var SB='https://bmnefpkabucxjrredoui.supabase.co',KEY='sb_publishable_5nuvDgdceP0_NWVskFEMRQ_9dHItm1D',H={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'};
 var box=document.getElementById('reqBox');function esc(v){return String(v||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function load(){fetch(SB+'/rest/v1/store_apps?select=*&status=eq.pending&order=created_at.desc',{headers:H}).then(r=>r.json()).then(function(a){
- document.getElementById('reqN').textContent=Array.isArray(a)&&a.length?'('+a.length+')':'';
+ var rn=document.getElementById('reqN');rn.textContent=Array.isArray(a)?a.length:0;rn.style.display=Array.isArray(a)&&a.length?'flex':'none';
  document.getElementById('reqList').innerHTML=!Array.isArray(a)||!a.length?'<div class="req">ما كاين حتى طلب كيتسنى</div>':
  a.map(function(x){return '<div class="req"><b>'+esc(x.name)+'</b> · '+esc(x.developer)+' · '+esc(x.category)+'<p>'+esc(x.description)+'</p><p><a href="'+esc(x.download_url)+'" target="_blank">رابط التحميل</a></p><button class="ok" data-ok="'+x.id+'">وافق وانشر</button><button class="no" data-no="'+x.id+'">رفض</button></div>'}).join('');
  document.querySelectorAll('[data-ok]').forEach(b=>b.onclick=function(){fetch(SB+'/rest/v1/store_apps?id=eq.'+b.dataset.ok,{method:'PATCH',headers:H,body:JSON.stringify({status:'approved'})}).then(load)});
  document.querySelectorAll('[data-no]').forEach(b=>b.onclick=function(){fetch(SB+'/rest/v1/store_apps?id=eq.'+b.dataset.no,{method:'PATCH',headers:H,body:JSON.stringify({status:'rejected'})}).then(load)});
 }).catch(function(){document.getElementById('reqList').innerHTML='<div class="req">خاصك تصايب جدول store_apps بالـ SQL أول مرة</div>'});}
 document.getElementById('reqBtn').onclick=function(){box.classList.add('on');load()};
-document.getElementById('reqClose').onclick=function(){box.classList.remove('on')};load();
+document.getElementById('reqClose').onclick=function(){box.classList.remove('on')};load();setInterval(load,30000);
 })();
 </script></body>
 </html>
